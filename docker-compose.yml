@@ -1,0 +1,24 @@
+﻿services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+      - OLLAMA_URL=http://ollama:11434/api/generate
+      - CHROMA_DIR=/data/chroma_db
+    volumes:
+      - chroma_data:/data
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_data:
+  chroma_data:
